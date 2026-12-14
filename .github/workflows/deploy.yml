@@ -1,0 +1,30 @@
+name: Publicar site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Inserir a chave
+        env:
+          MAPS_KEY: ${{ secrets.MAPS_KEY }}
+        run: |
+          test -n "$MAPS_KEY"
+          mkdir _site
+          sed "s|COLA_AQUI_A_TUA_CHAVE|$MAPS_API_KEY|" index.html > _site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
